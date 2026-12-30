@@ -1,8 +1,8 @@
 import { Checkbox } from '@mui/material';
 import React, { useState } from 'react';
-import { PageLink, profileUrl } from '../../Util/Navigation.tsx';
 import { RequestStatus } from '../../Util/RequestStatus.tsx';
 import { useApi } from '../../Util/useApi.ts';
+import { opponentColumn } from './OpponentTable.tsx';
 import { Record } from './Record.tsx';
 import { SortableTable, recordColumns } from './SortableTable.tsx';
 
@@ -53,17 +53,7 @@ export const MatchupDetails = ({steamID, filters}) => {
                 />
             )
         },
-        {
-            id: 'name',
-            label: 'Player',
-            className: 'player-name',
-            value: row => row.name,
-            render: row => (
-                <PageLink to={profileUrl(row.steamID)}>
-                    {row.name.trim() || row.steamID}
-                </PageLink>
-            )
-        },
+        opponentColumn,
         ...recordColumns
     ];
 
