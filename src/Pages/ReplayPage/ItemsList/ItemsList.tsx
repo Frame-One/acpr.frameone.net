@@ -86,8 +86,8 @@ const ItemsListComponent = (props) => {
                 </TableHead>
                 <TableBody>
                     {data.Items.map(e => {
-                        // A search covers one bucket, while a profile mixes uploads and Twitch replays
-                        const bucket = data.bucket || (e.spectated ? 'ggxxacpr-replays-twitch' : 'ggxxacpr-replays');
+                        // Uploads and Twitch replays are stored in different buckets
+                        const bucket = e.spectated ? 'ggxxacpr-replays-twitch' : 'ggxxacpr-replays';
                         const replayUrl = `https://${bucket}.frameone.net/${e.gameID}.ggr`;
                         const p1Char = CharacterList[e.p1Character - 1];
                         const p2Char = CharacterList[e.p2Character - 1];

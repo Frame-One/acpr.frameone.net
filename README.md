@@ -12,8 +12,8 @@ Matches that are incomplete, team matches, or spectated matches will not be proc
 
 In addtion, some names that use characters that are not able to be properly encoded/decoded in UTF-8 are replaced with "�". You can still search via steamID or by inserting that character where a non UTF-8 character is present. If you believe there is a mistake in the name encoding let me know [on Twitter](https://twitter.com/prspekt).
 
-#### Why does it only return a fixed amount of matches?
-To keep things fast and orderly, queries return 100-200 matches depending on query type. If you feel you're having a hard time finding a particular match because of this, let me know [on Twitter](https://twitter.com/prspekt).
+#### Why does it only show a fixed amount of matches?
+To keep things fast and orderly, results are split into pages of up to 400 matches. Use the arrows above or below the results to see the rest.
 
 #### That was very nice of you to make this.
 Thank you, I thought it would be cool.
@@ -32,7 +32,7 @@ This actually is a very cost efficient website. If you're still inclinded to off
 [prospekt on YouTube](https://www.youtube.com/channel/UCCO_DP32pnyS5ZTJZISJGgA)
 
 # Query Types
-### All query types can use the date and "seen on ggxxacpr" parameters.
+### All query types can use the date parameter. Results include both uploaded replays and matches seen on twitch.tv/ggxxacpr.
 
 #### Player
 returns all matches by a particular player using their steam name at the time of the match.

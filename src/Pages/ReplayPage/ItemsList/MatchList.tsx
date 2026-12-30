@@ -1,20 +1,20 @@
-import { TablePagination, Typography } from '@mui/material';
+import { TablePagination } from '@mui/material';
 import React, { useRef, useState } from 'react';
-import { RequestStatus } from '../../Util/RequestStatus.tsx';
-import { scrollToElement } from '../../Util/scrollToElement.ts';
-import { useApi } from '../../Util/useApi.ts';
-import { ItemsList } from '../ReplayPage/ItemsList/ItemsList.tsx';
+import { RequestStatus } from '../../../Util/RequestStatus.tsx';
+import { scrollToElement } from '../../../Util/scrollToElement.ts';
+import { useApi } from '../../../Util/useApi.ts';
+import { ItemsList } from './ItemsList.tsx';
 
-export const MatchList = ({steamID, filters, rowsPerPage, setRowsPerPage, hideWhenEmpty = false}) => {
+// Every match a query finds, one page at a time. Give it a new key when the query changes, to start
+// again from the first page. playerSteamID is only set on a profile.
+export const MatchList = ({query, playerSteamID, rowsPerPage, setRowsPerPage, hideWhenEmpty = false}: any) => {
     // The cursor of every page up to the current one. The first page has none.
     const [cursors, setCursors] = useState<any[]>([undefined]);
     const topRef = useRef<HTMLDivElement>(null);
 
     const page = cursors.length - 1;
     const request = useApi({
-        routeKey: 'Search',
-        p1SteamID: steamID,
-        ...filters,
+        ...query,
         limit: rowsPerPage,
         cursor: cursors[page]
     });
@@ -37,7 +37,7 @@ export const MatchList = ({steamID, filters, rowsPerPage, setRowsPerPage, hideWh
         return null;
     }
 
-    const hasLocalMatches = data?.Items.some(item => item.p1SteamID === '0' || item.p2SteamID === '0');
+    const hasLocalMatches = playerSteamID && data?.Items.some(item => item.p1SteamID === '0' || item.p2SteamID === '0');
 
     const renderPagination = () => (
         <TablePagination
@@ -56,10 +56,7 @@ export const MatchList = ({steamID, filters, rowsPerPage, setRowsPerPage, hideWh
     );
 
     return (
-        <div ref={topRef}>
-            <Typography variant='h6'>
-                Matches
-            </Typography>
+        <div ref={topRef} className='match-list'>
             {hasLocalMatches &&
                 <div className='note'>
                     Local matches are listed here, but aren't counted in the numbers above.
@@ -69,7 +66,7 @@ export const MatchList = ({steamID, filters, rowsPerPage, setRowsPerPage, hideWh
             {(!data || isLoading) && <RequestStatus request={request} />}
             {data &&
                 <div className={isLoading ? 'is-updating' : undefined}>
-                    <ItemsList data={data} playerSteamID={steamID} />
+                    <ItemsList data={data} playerSteamID={playerSteamID} />
                     {hasItems && renderPagination()}
                 </div>
             }

@@ -5,8 +5,8 @@ import { PageLink, navigate, playersUrl, profileUrl } from '../../Util/Navigatio
 import { RequestStatus } from '../../Util/RequestStatus.tsx';
 import { scrollToElement } from '../../Util/scrollToElement.ts';
 import { useApi } from '../../Util/useApi.ts';
+import { MatchList } from '../ReplayPage/ItemsList/MatchList.tsx';
 import { CharacterList } from '../ReplayPage/Util/CharacterList.ts';
-import { MatchList } from './MatchList.tsx';
 import { MatchupDetails } from './MatchupDetails.tsx';
 import { MatchupTable } from './MatchupTable.tsx';
 import { Record } from './Record.tsx';
@@ -29,6 +29,7 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
     const matchup = p1 && p2 ? {character: p1.value, opponent: p2.value} : null;
     const matchupKey = matchup ? matchup.character + matchup.opponent : '';
     const filters = matchup ? {...dates, p1Character: matchup.character, p2Character: matchup.opponent} : dates;
+    const matchQuery = {routeKey: 'Search', p1SteamID: steamID, ...filters};
 
     // The two tables can differ a lot in length, so go to the top of the one that was opened
     const shownMatchup = useRef(matchupKey);
@@ -53,8 +54,8 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
                 <p>No online matches found for Steam ID {steamID}.</p>
                 <PageLink to={playersUrl()}>Find a player</PageLink>
                 <MatchList
-                    steamID={steamID}
-                    filters={{}}
+                    query={matchQuery}
+                    playerSteamID={steamID}
                     rowsPerPage={rowsPerPage}
                     setRowsPerPage={setRowsPerPage}
                     hideWhenEmpty
@@ -128,10 +129,13 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
             </div>
 
             <div className='profile-section'>
+                <Typography variant='h6'>
+                    Matches
+                </Typography>
                 <MatchList
                     key={year + matchupKey}
-                    steamID={steamID}
-                    filters={filters}
+                    query={matchQuery}
+                    playerSteamID={steamID}
                     rowsPerPage={rowsPerPage}
                     setRowsPerPage={setRowsPerPage}
                 />
