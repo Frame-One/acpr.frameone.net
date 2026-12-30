@@ -38,6 +38,10 @@ function App() {
 
   const pageRef = useRef(null);
   const replayScroll = useRef(0);
+  const isReplayPageOpened = useRef(false);
+  if (route === Routes.REPLAY) {
+    isReplayPageOpened.current = true;
+  }
 
   // Start every page at the top, except for search results you come back to
   useLayoutEffect(() => {
@@ -117,10 +121,12 @@ function App() {
         </AppBar>
       </div>
       <div className='app-page-container' ref={pageRef} onScroll={onScroll}>
-        {/* Stays mounted so that going back from a profile keeps the search results */}
-        <div style={{display: route === Routes.REPLAY ? undefined : 'none'}}>
-          <ReplayPage />
-        </div>
+        {/* Stays mounted once opened, so that going back from a profile keeps the search results */}
+        {isReplayPageOpened.current &&
+          <div style={{display: route === Routes.REPLAY ? undefined : 'none'}}>
+            <ReplayPage />
+          </div>
+        }
         {renderPage()}
       </div>
     </div>
