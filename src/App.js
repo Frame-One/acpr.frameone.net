@@ -1,22 +1,73 @@
-import React, {useState} from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import './App.css';
 import { AppBar, MenuItem, Typography } from '@mui/material';
+import { PlayersPage } from './Pages/PlayersPage/PlayersPage.tsx';
+import { ProfilePage } from './Pages/ProfilePage/ProfilePage.tsx';
 import { ReplayPage } from './Pages/ReplayPage/ReplayPage.tsx';
 import { UploadPage } from './Pages/UploadPage/UploadPage.tsx';
+import { homeUrl, navigate, playersUrl, uploadUrl, useSearchParams } from './Util/Navigation.tsx';
 
 const Routes = {
   REPLAY: 'REPLAY',
+  PLAYERS: 'PLAYERS',
+  PROFILE: 'PROFILE',
   UPLOAD: 'UPLOAD',
   FAQ: 'FAQ'
 }
 
+const getRoute = (params) => {
+  if (params.get('player')) {
+    return Routes.PROFILE;
+  }
+
+  if (params.get('page') === 'players') {
+    return Routes.PLAYERS;
+  }
+
+  if (params.get('page') === 'upload') {
+    return Routes.UPLOAD;
+  }
+
+  return Routes.REPLAY;
+}
+
 function App() {
-  const [route, setRoute] = useState(Routes.REPLAY);
+  const params = useSearchParams();
+  const route = getRoute(params);
+  const steamID = params.get('player');
+
+  const pageRef = useRef(null);
+  const replayScroll = useRef(0);
+
+  // Start every page at the top, except for search results you come back to
+  useLayoutEffect(() => {
+    pageRef.current.scrollTop = route === Routes.REPLAY ? replayScroll.current : 0;
+  }, [route, steamID]);
+
+  const onScroll = (event) => {
+    if (route === Routes.REPLAY) {
+      replayScroll.current = event.currentTarget.scrollTop;
+    }
+  }
 
   const renderPage = () => {
-    if (route === Routes.REPLAY) {
+    if (route === Routes.PLAYERS) {
+      const name = params.get('name') || '';
       return (
-        <ReplayPage />
+        <PlayersPage key={name} name={name} />
+      );
+    }
+
+    if (route === Routes.PROFILE) {
+      const year = params.get('year') || '';
+      return (
+        <ProfilePage
+          key={steamID}
+          steamID={steamID}
+          year={/^2\d{3}$/.test(year) ? year : ''}
+          character={params.get('character')}
+          opponent={params.get('opponent')}
+        />
       );
     }
 
@@ -24,10 +75,6 @@ function App() {
       return (
         <UploadPage />
       );
-    }
-
-    if (route === Routes.FAQ) {
-      window.open('https://github.com/Frame-One/acpr.frameone.net/blob/main/README.md', '_blank');
     }
 
     return null;
@@ -39,19 +86,24 @@ function App() {
         <AppBar className='app-header-container'>
           <div className='app-bar-content'>
             <div className='app-bar-logo'>
-              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => {setRoute(Routes.REPLAY)}}>
+              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(homeUrl())}>
                 <Typography>
                   ACPR Replays
                 </Typography>
               </MenuItem>
             </div>
             <div className='app-bar-button'>
-              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => {setRoute(Routes.REPLAY)}}>
+              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(homeUrl())}>
                 Replays
               </MenuItem>
             </div>
             <div className='app-bar-button'>
-              <MenuItem style={{height: '100%'}} key={Routes.UPLOAD} onClick={() => {setRoute(Routes.UPLOAD)}}>
+              <MenuItem style={{height: '100%'}} key={Routes.PLAYERS} onClick={() => navigate(playersUrl())}>
+                Players
+              </MenuItem>
+            </div>
+            <div className='app-bar-button'>
+              <MenuItem style={{height: '100%'}} key={Routes.UPLOAD} onClick={() => navigate(uploadUrl())}>
                 Upload
               </MenuItem>
             </div>
@@ -63,7 +115,11 @@ function App() {
           </div>
         </AppBar>
       </div>
-      <div className='app-page-container'>
+      <div className='app-page-container' ref={pageRef} onScroll={onScroll}>
+        {/* Stays mounted so that going back from a profile keeps the search results */}
+        <div style={{display: route === Routes.REPLAY ? undefined : 'none'}}>
+          <ReplayPage />
+        </div>
         {renderPage()}
       </div>
     </div>
