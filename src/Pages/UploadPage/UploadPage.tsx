@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import axios from 'axios';
 import { Button, CircularProgress } from '@mui/material';
 import { ErrorOutline, CheckCircleOutline } from '@mui/icons-material';
@@ -13,7 +13,10 @@ export const UploadPage = (props) => {
     const [isLoading, setIsLoading] = useState(false);
     const [statusMessage, setStatusMessage] = useState<any>({});
 
-    const formRef = useRef(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    const formRef = useRef<HTMLFormElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const onSubmit = async e => {
         e.preventDefault();
@@ -77,8 +80,13 @@ export const UploadPage = (props) => {
     // Add a date column
     // Add size validation on upload
 
-    const onFileSelect = e => {
-        const file = e.target.files[0];
+    const selectFile = (file) => {
+        // Closing the file picker without choosing leaves nothing selected
+        if (!file) {
+            onFileClear();
+            return;
+        }
+
         if (file.name.split('.').pop() !== 'zip') {
             setStatusMessage({
                 isError: true,
@@ -107,15 +115,71 @@ export const UploadPage = (props) => {
         formRef.current.reset();
     }
 
+    // A file can be dropped anywhere on the page. Without this, the browser would open or download it.
+    useEffect(() => {
+        const onDragOver = (event: DragEvent) => {
+            if (event.dataTransfer?.types.includes('Files')) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = isLoading ? 'none' : 'copy';
+                setIsDragging(!isLoading);
+            }
+        }
+
+        const onDragLeave = (event: DragEvent) => {
+            // There's only no related target when leaving the window
+            if (!event.relatedTarget) {
+                setIsDragging(false);
+            }
+        }
+
+        const onDrop = (event: DragEvent) => {
+            if (!event.dataTransfer?.types.includes('Files')) {
+                return;
+            }
+
+            event.preventDefault();
+            setIsDragging(false);
+            if (isLoading) {
+                return;
+            }
+
+            const {files} = event.dataTransfer;
+            if (files.length > 1) {
+                onFileClear();
+                setStatusMessage({
+                    isError: true,
+                    message: 'Too many files. Upload one .zip file at a time'
+                });
+                return;
+            }
+
+            // Makes the file input show the name of the dropped file
+            inputRef.current.files = files;
+            selectFile(files[0]);
+        }
+
+        window.addEventListener('dragover', onDragOver);
+        window.addEventListener('dragleave', onDragLeave);
+        window.addEventListener('drop', onDrop);
+        return () => {
+            window.removeEventListener('dragover', onDragOver);
+            window.removeEventListener('dragleave', onDragLeave);
+            window.removeEventListener('drop', onDrop);
+        }
+    });
+
     const renderUploadInput = () => {
         return (
-            <div className='container' style={{paddingLeft: '55px'}}>
+            <div className={isDragging ? 'drop-zone is-dragging' : 'drop-zone'}>
+                <div className='section-label'>
+                    Drag and drop a zip file here, or choose one:
+                </div>
                 <form ref={formRef}>
                     <input
                         type="file"
-                        ref={formRef}
+                        ref={inputRef}
                         accept="application/x-zip-compressed" 
-                        onChange={onFileSelect} 
+                        onChange={event => selectFile(event.target.files[0])}
                         disabled={isLoading}
                     />
                 </form>

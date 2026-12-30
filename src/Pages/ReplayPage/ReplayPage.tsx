@@ -4,6 +4,7 @@ import React, {useState} from 'react';
 import { QueryTypes } from './Util/QueryConfig.ts';
 import { QueryDetailsInput } from './QueryDetailsInput/QueryDetailsInput.tsx';
 import { MatchList } from './ItemsList/MatchList.tsx';
+import { LatestReplays } from './LatestReplays.tsx';
 
 export const ReplayPage = (props) => {
     // Pre-request state
@@ -44,6 +45,8 @@ export const ReplayPage = (props) => {
                 />
             )
         }
+
+        return <LatestReplays />;
     }
 
     return (

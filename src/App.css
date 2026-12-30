@@ -63,6 +63,22 @@
   margin-bottom: 16px;
 }
 
+.drop-zone {
+  margin: 0 30% 22px;
+  padding: 24px 16px;
+  border: 2px dashed rgba(0, 0, 0, 0.23);
+  border-radius: 4px;
+}
+
+.drop-zone.is-dragging {
+  border-color: #1976d2;
+  background-color: rgba(25, 118, 210, 0.08);
+}
+
+.drop-zone input {
+  max-width: 100%;
+}
+
 .spinner-container {
   height: 28px;
   margin-bottom: 36px;
@@ -207,6 +223,11 @@
   .app-page-container {
     margin-left: 0;
     margin-right: 0;
+  }
+
+  .drop-zone {
+    margin-left: 16px;
+    margin-right: 16px;
   }
 
   .profile-page {
