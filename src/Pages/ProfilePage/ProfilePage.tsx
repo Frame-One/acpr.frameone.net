@@ -9,6 +9,7 @@ import { MatchList } from '../ReplayPage/ItemsList/MatchList.tsx';
 import { CharacterList } from '../ReplayPage/Util/CharacterList.ts';
 import { MatchupDetails } from './MatchupDetails.tsx';
 import { MatchupTable } from './MatchupTable.tsx';
+import { OpponentTable } from './OpponentTable.tsx';
 import { Record } from './Record.tsx';
 
 const ALL_TIME = 'all';
@@ -129,16 +130,27 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
             </div>
 
             <div className='profile-section'>
-                <Typography variant='h6'>
-                    Matches
-                </Typography>
-                <MatchList
-                    key={year + matchupKey}
-                    query={matchQuery}
-                    playerSteamID={steamID}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
+                {matchup ? (
+                    <>
+                        <Typography variant='h6'>
+                            Matches
+                        </Typography>
+                        <MatchList
+                            key={year + matchupKey}
+                            query={matchQuery}
+                            playerSteamID={steamID}
+                            rowsPerPage={rowsPerPage}
+                            setRowsPerPage={setRowsPerPage}
+                        />
+                    </>
+                ) : (
+                    <>
+                        <Typography variant='h6'>
+                            Players
+                        </Typography>
+                        <OpponentTable steamID={steamID} filters={dates} />
+                    </>
+                )}
             </div>
         </div>
     );
