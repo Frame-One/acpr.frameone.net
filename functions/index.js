@@ -120,3 +120,5 @@ export const onRequestGet = async ({request, next}) => {
     response.headers.delete('ETag');
     return response;
 }
+
+export { formatRecord, getMostPlayed };
