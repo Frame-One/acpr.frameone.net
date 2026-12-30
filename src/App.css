@@ -63,15 +63,178 @@
   margin-bottom: 16px;
 }
 
-.spinner-container {
-  height: 28px;
-  margin-bottom: 36px;
-}
-
 .flex-container {
   display: flex;
   flex-direction: row;
   align-items: center;
   text-align: center;
   justify-content: center;
+}
+
+.items-list {
+  padding-left: 10%;
+  padding-right: 10%;
+}
+
+.search-results {
+  /* The page container extends 76px below the window */
+  padding-bottom: 100px;
+}
+
+/*
+  Player search and profile
+*/
+
+.profile-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  /* Same space at the bottom as .search-results */
+  padding: 0 16px 100px;
+}
+
+.profile-page .items-list {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.profile-section {
+  margin-top: 32px;
+}
+
+.player-name {
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 8px 0;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.request-status {
+  padding: 16px;
+}
+
+.is-updating {
+  opacity: 0.5;
+}
+
+.date-cell {
+  white-space: nowrap;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.scrolling-table {
+  max-height: 480px;
+}
+
+.character-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.matchup-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 24px;
+  margin: 16px 0;
+}
+
+.record-numbers th {
+  padding-right: 12px;
+  font-weight: normal;
+  text-align: left;
+}
+
+.record-numbers td {
+  text-align: right;
+}
+
+.record-legend {
+  font-size: 14px;
+  text-align: left;
+}
+
+.record-legend span {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+}
+
+@media (max-width: 600px) {
+  .app-bar-content {
+    justify-content: space-between;
+  }
+
+  .app-bar-logo,
+  .app-bar-button {
+    width: auto;
+  }
+
+  .app-bar-content .MuiMenuItem-root {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 14px;
+  }
+
+  .app-page-container {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .profile-page {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .profile-page .MuiTableCell-root {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .profile-page .container {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  /* Hidden arrows still take up space */
+  .scrolling-table .MuiTableSortLabel-root:not(.Mui-active) .MuiTableSortLabel-icon {
+    display: none;
+  }
+
+  .match-list .MuiTablePagination-toolbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .match-list .MuiTablePagination-spacer {
+    display: none;
+  }
+
+  .items-list {
+    padding-left: 0;
+    padding-right: 0;
+    overflow-x: auto;
+  }
+
+  .items-list a .MuiSvgIcon-root {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }

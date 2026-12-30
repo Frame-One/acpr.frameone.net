@@ -1,27 +1,36 @@
 import { Link, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import React from 'react';
+import { PageLink, profileUrl } from '../../../Util/Navigation.tsx';
 import { CharacterList } from '../Util/CharacterList.ts';
 
-const areEqual = (prev, next) => {
-    let areEqual = true;
-    
-    if (next.data.Items.length !== prev.data.Items.length) {
-        return false;
+const PlayerName = ({name, steamID, isLinked}) => {
+    // Local matches have no Steam ID for the second player
+    if (!isLinked || !steamID || steamID === '0') {
+        return name;
     }
 
-    next.data.Items.every((item, index) => {
-        if (!prev.data.Items[index] || item.gameID !== prev.data.Items[index].gameID) {
-            areEqual = false;
-            return
-        }
-    })
-    
-    return areEqual;
+    return (
+        <PageLink to={profileUrl(steamID)}>
+            {name.trim() || steamID}
+        </PageLink>
+    );
 }
 
 const ItemsListComponent = (props) => {
-    const {data} = props;
+    // playerSteamID is set on a profile, to show each match from that player's side
+    const {data, playerSteamID} = props;
+
+    const getResult = (item) => {
+        if (item.winner !== 1 && item.winner !== 2) {
+            return 'Draw';
+        }
+        if (!playerSteamID) {
+            return `Player ${item.winner}`;
+        }
+        const side = item.p1SteamID === playerSteamID ? 1 : 2;
+        return item.winner === side ? 'Win' : 'Loss';
+    }
 
     if (data.Items.length === 0) {
         return (
@@ -32,7 +41,7 @@ const ItemsListComponent = (props) => {
     }
     
     return (
-        <div style={{paddingLeft: '10%', paddingRight: '10%'}}>
+        <div className='items-list'>
             <Table>
                 {
                     // Adjust column widths here
@@ -68,7 +77,7 @@ const ItemsListComponent = (props) => {
                             Player 2
                         </TableCell>
                         <TableCell  align='center'>
-                            Winner
+                            {playerSteamID ? 'Result' : 'Winner'}
                         </TableCell>
                         <TableCell  align='center'>
                             Replay
@@ -77,7 +86,9 @@ const ItemsListComponent = (props) => {
                 </TableHead>
                 <TableBody>
                     {data.Items.map(e => {
-                        const replayUrl = `https://${data.bucket}.frameone.net/${e.gameID}.ggr`;
+                        // Uploads and Twitch replays are stored in different buckets
+                        const bucket = e.spectated ? 'ggxxacpr-replays-twitch' : 'ggxxacpr-replays';
+                        const replayUrl = `https://${bucket}.frameone.net/${e.gameID}.ggr`;
                         const p1Char = CharacterList[e.p1Character - 1];
                         const p2Char = CharacterList[e.p2Character - 1];
                         let date = new Date(e.date.slice(0, -1));
@@ -98,7 +109,7 @@ const ItemsListComponent = (props) => {
                                     </div>
                                 </TableCell>
                                 <TableCell  align='center'>
-                                    {e.p1Name}
+                                    <PlayerName name={e.p1Name} steamID={e.p1SteamID} isLinked={e.p1SteamID !== playerSteamID} />
                                 </TableCell>
                                 <TableCell  align='center'>
                                     <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
@@ -111,10 +122,10 @@ const ItemsListComponent = (props) => {
                                     </div>
                                 </TableCell>
                                 <TableCell  align='center'>
-                                    {e.p2Name}
+                                    <PlayerName name={e.p2Name} steamID={e.p2SteamID} isLinked={e.p2SteamID !== playerSteamID} />
                                 </TableCell>
                                 <TableCell  align='center'>
-                                    Player {e.winner}
+                                    {getResult(e)}
                                 </TableCell>
                                 <TableCell  align='center'>
                                     <Link href={replayUrl}>
@@ -131,4 +142,4 @@ const ItemsListComponent = (props) => {
     )
 }
 
-export const ItemsList = React.memo(ItemsListComponent, areEqual);
+export const ItemsList = React.memo(ItemsListComponent);
