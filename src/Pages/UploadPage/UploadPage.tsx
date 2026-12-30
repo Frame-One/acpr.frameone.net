@@ -166,6 +166,9 @@ export const UploadPage = (props) => {
             </div>
             {renderUploadInput()}
             {renderSubmitButton()}
+            <div className='note'>
+                Uploads can take up to 20 minutes to process.
+            </div>
             {renderStatusMessage()}
             {renderSpinner()}
         </div>
