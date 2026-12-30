@@ -4,28 +4,23 @@ import React, { useSyncExternalStore } from 'react';
 // The page being shown is kept in the query string, so the path never changes.
 // Links can be reloaded without any server setup, and relative image paths keep working.
 
-export const homeUrl = () => window.location.pathname;
+// The default page
+export const playersUrl = (name = '') => {
+    return name ? `?${new URLSearchParams({page: 'players', name})}` : window.location.pathname;
+}
+
+export const replaysUrl = () => '?page=replays';
 
 export const uploadUrl = () => '?page=upload';
 
-export const playersUrl = (name = '') => {
-    const params = new URLSearchParams({page: 'players'});
-    if (name) {
-        params.set('name', name);
-    }
-    return `?${params}`;
-}
-
-// matchup is {character, opponent}, both two-letter codes
-export const profileUrl = (steamID, year = '', matchup: any = null) => {
+// details is what's open on the profile: a matchup as {character, opponent}, both two-letter codes,
+// or another player as {versus}, a Steam ID
+export const profileUrl = (steamID, year = '', details: any = null) => {
     const params = new URLSearchParams({player: steamID});
     if (year) {
         params.set('year', year);
     }
-    if (matchup) {
-        params.set('character', matchup.character);
-        params.set('opponent', matchup.opponent);
-    }
+    Object.entries<string>(details || {}).forEach(([name, value]) => params.set(name, value));
     return `?${params}`;
 }
 

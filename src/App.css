@@ -145,6 +145,13 @@
   gap: 8px;
 }
 
+.opponent-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
 .record {
   display: flex;
   flex-wrap: wrap;
@@ -210,6 +217,15 @@
   .profile-page .container {
     margin-left: 0;
     margin-right: 0;
+  }
+
+  .profile-page .scrolling-table .MuiTableCell-root {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .scrolling-table .MuiCheckbox-root {
+    padding: 4px;
   }
 
   /* Hidden arrows still take up space */

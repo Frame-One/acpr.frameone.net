@@ -5,12 +5,12 @@ import { PlayersPage } from './Pages/PlayersPage/PlayersPage.tsx';
 import { ProfilePage } from './Pages/ProfilePage/ProfilePage.tsx';
 import { ReplayPage } from './Pages/ReplayPage/ReplayPage.tsx';
 import { UploadPage } from './Pages/UploadPage/UploadPage.tsx';
-import { homeUrl, navigate, playersUrl, uploadUrl, useSearchParams } from './Util/Navigation.tsx';
+import { navigate, playersUrl, replaysUrl, uploadUrl, useSearchParams } from './Util/Navigation.tsx';
 
 const Routes = {
-  REPLAY: 'REPLAY',
   PLAYERS: 'PLAYERS',
   PROFILE: 'PROFILE',
+  REPLAY: 'REPLAY',
   UPLOAD: 'UPLOAD',
   FAQ: 'FAQ'
 }
@@ -20,15 +20,15 @@ const getRoute = (params) => {
     return Routes.PROFILE;
   }
 
-  if (params.get('page') === 'players') {
-    return Routes.PLAYERS;
+  if (params.get('page') === 'replays') {
+    return Routes.REPLAY;
   }
 
   if (params.get('page') === 'upload') {
     return Routes.UPLOAD;
   }
 
-  return Routes.REPLAY;
+  return Routes.PLAYERS;
 }
 
 function App() {
@@ -67,6 +67,7 @@ function App() {
           year={/^2\d{3}$/.test(year) ? year : ''}
           character={params.get('character')}
           opponent={params.get('opponent')}
+          versus={params.get('versus')}
         />
       );
     }
@@ -86,20 +87,20 @@ function App() {
         <AppBar className='app-header-container'>
           <div className='app-bar-content'>
             <div className='app-bar-logo'>
-              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(homeUrl())}>
+              <MenuItem style={{height: '100%'}} key={Routes.PLAYERS} onClick={() => navigate(playersUrl())}>
                 <Typography>
                   ACPR Replays
                 </Typography>
               </MenuItem>
             </div>
             <div className='app-bar-button'>
-              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(homeUrl())}>
-                Replays
+              <MenuItem style={{height: '100%'}} key={Routes.PLAYERS} onClick={() => navigate(playersUrl())}>
+                Players
               </MenuItem>
             </div>
             <div className='app-bar-button'>
-              <MenuItem style={{height: '100%'}} key={Routes.PLAYERS} onClick={() => navigate(playersUrl())}>
-                Players
+              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(replaysUrl())}>
+                Replays
               </MenuItem>
             </div>
             <div className='app-bar-button'>
