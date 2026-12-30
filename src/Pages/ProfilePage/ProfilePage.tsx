@@ -9,6 +9,7 @@ import { MatchList } from '../ReplayPage/ItemsList/MatchList.tsx';
 import { CharacterList } from '../ReplayPage/Util/CharacterList.ts';
 import { MatchupDetails } from './MatchupDetails.tsx';
 import { MatchupTable } from './MatchupTable.tsx';
+import { OpponentDetails } from './OpponentDetails.tsx';
 import { OpponentTable } from './OpponentTable.tsx';
 import { Record } from './Record.tsx';
 
@@ -17,9 +18,10 @@ const ALL_TIME = 'all';
 const findCharacter = (code) => CharacterList.find(character => character.value === code);
 
 // year is '' for all time. character and opponent are two-letter codes, set when a matchup is open.
-export const ProfilePage = ({steamID, year, character, opponent}) => {
+// versus is a Steam ID, set when the matches against another player are open.
+export const ProfilePage = ({steamID, year, character, opponent, versus}) => {
     const [rowsPerPage, setRowsPerPage] = useState(50);
-    const matchupRef = useRef<HTMLDivElement>(null);
+    const detailsRef = useRef<HTMLDivElement>(null);
 
     const dates = year ? {From: `${year}-01-01`, Date: `${year}-12-31`} : {};
     const request = useApi({routeKey: 'Profile', p1SteamID: steamID, ...dates});
@@ -28,18 +30,27 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
     const p1 = findCharacter(character);
     const p2 = findCharacter(opponent);
     const matchup = p1 && p2 ? {character: p1.value, opponent: p2.value} : null;
-    const matchupKey = matchup ? matchup.character + matchup.opponent : '';
-    const filters = matchup ? {...dates, p1Character: matchup.character, p2Character: matchup.opponent} : dates;
+    const opponentID = !matchup && versus !== steamID ? versus : null;
+    const opponentRequest = useApi(opponentID ? {routeKey: 'Profile', p1SteamID: opponentID} : null);
+    const opponentName = opponentRequest.data?.name?.trim() || opponentID;
+
+    const details = matchup || (opponentID ? {versus: opponentID} : null);
+    const detailsKey = details ? Object.values(details).join() : '';
+    const filters = {
+        ...dates,
+        ...(matchup && {p1Character: matchup.character, p2Character: matchup.opponent}),
+        ...(opponentID && {p2SteamID: opponentID})
+    };
     const matchQuery = {routeKey: 'Search', p1SteamID: steamID, ...filters};
 
-    // The two tables can differ a lot in length, so go to the top of the one that was opened
-    const shownMatchup = useRef(matchupKey);
+    // The tables can differ a lot in length, so go to the top of what was opened
+    const shownDetails = useRef(detailsKey);
     useEffect(() => {
-        if (shownMatchup.current !== matchupKey) {
-            shownMatchup.current = matchupKey;
-            scrollToElement(matchupRef.current);
+        if (shownDetails.current !== detailsKey) {
+            shownDetails.current = detailsKey;
+            scrollToElement(detailsRef.current);
         }
-    }, [matchupKey]);
+    }, [detailsKey]);
 
     if (!data) {
         return (
@@ -88,7 +99,7 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
                 value={year || ALL_TIME}
                 onChange={(event: SelectChangeEvent) => {
                     const value = event.target.value;
-                    navigate(profileUrl(steamID, value === ALL_TIME ? '' : value, matchup));
+                    navigate(profileUrl(steamID, value === ALL_TIME ? '' : value, details));
                 }}
                 inputProps={{'aria-label': 'Year'}}
             >
@@ -101,8 +112,8 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
                 <Record wins={data.wins} total={data.total} />
             </div>
 
-            <div className='profile-section' ref={matchupRef}>
-                {matchup ? (
+            <div className='profile-section' ref={detailsRef}>
+                {matchup && (
                     <>
                         <Typography variant='h6' className='matchup-title'>
                             <img src={p1.imgUrl} alt='' />
@@ -112,9 +123,26 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
                         <PageLink to={profileUrl(steamID, year)}>
                             All matchups
                         </PageLink>
-                        <MatchupDetails key={matchupKey} steamID={steamID} filters={filters} />
+                        <MatchupDetails key={detailsKey} steamID={steamID} filters={filters} />
                     </>
-                ) : (
+                )}
+                {opponentID && (
+                    <>
+                        <Typography variant='h6' className='player-name'>
+                            {data.name.trim() || steamID} vs {opponentName}
+                        </Typography>
+                        <div className='opponent-links'>
+                            <PageLink to={profileUrl(steamID, year)}>
+                                All players
+                            </PageLink>
+                            <PageLink to={profileUrl(opponentID)}>
+                                Profile of {opponentName}
+                            </PageLink>
+                        </div>
+                        <OpponentDetails key={detailsKey} steamID={steamID} filters={filters} />
+                    </>
+                )}
+                {!details && (
                     <>
                         <Typography variant='h6'>
                             Matchups
@@ -129,28 +157,26 @@ export const ProfilePage = ({steamID, year, character, opponent}) => {
                 )}
             </div>
 
+            {!details &&
+                <div className='profile-section'>
+                    <Typography variant='h6'>
+                        Players
+                    </Typography>
+                    <OpponentTable steamID={steamID} year={year} filters={dates} />
+                </div>
+            }
+
             <div className='profile-section'>
-                {matchup ? (
-                    <>
-                        <Typography variant='h6'>
-                            Matches
-                        </Typography>
-                        <MatchList
-                            key={year + matchupKey}
-                            query={matchQuery}
-                            playerSteamID={steamID}
-                            rowsPerPage={rowsPerPage}
-                            setRowsPerPage={setRowsPerPage}
-                        />
-                    </>
-                ) : (
-                    <>
-                        <Typography variant='h6'>
-                            Players
-                        </Typography>
-                        <OpponentTable steamID={steamID} filters={dates} />
-                    </>
-                )}
+                <Typography variant='h6'>
+                    Matches
+                </Typography>
+                <MatchList
+                    key={year + detailsKey}
+                    query={matchQuery}
+                    playerSteamID={steamID}
+                    rowsPerPage={rowsPerPage}
+                    setRowsPerPage={setRowsPerPage}
+                />
             </div>
         </div>
     );
