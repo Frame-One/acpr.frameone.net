@@ -9,7 +9,7 @@ jest.mock('axios', () => {
     return { __esModule: true, default: axios };
 });
 
-const signedPost = {status: 200, data: {result: 'https://s3.test/', fields: {key: 'key'}}};
+const signedPost = {status: 200, data: {result: 'https://s3.test/', fields: {key: 'key', 'Content-Type': 'application/zip'}}};
 const uploadButton = () => screen.getByRole('button', {name: 'Upload file'});
 const clearButton = () => screen.getByRole('button', {name: 'Clear'});
 
@@ -47,6 +47,7 @@ test.each([
     expect(screen.queryByText(/upload failed/i)).not.toBeInTheDocument();
     expect(await screen.findByText('File successfully uploaded')).toBeInTheDocument();
     expect(axios.post.mock.lastCall[1].get('file').name).toBe('replays.zip');
+    expect(axios.post.mock.lastCall[1].get('Content-Type')).toBe('application/zip');
 });
 
 test('an invalid file cannot be uploaded', async () => {
