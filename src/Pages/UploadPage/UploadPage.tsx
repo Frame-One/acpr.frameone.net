@@ -38,7 +38,7 @@ export const UploadPage = (props) => {
             const config = data.fields;
 
             const formData = new FormData();
-            formData.append('Content-Type', 'multipart/form-data');
+            formData.append('Content-Type', config['Content-Type']);
             formData.append('policy', config.Policy);
             formData.append('bucket', config.bucket);
             formData.append('key', config.key);
