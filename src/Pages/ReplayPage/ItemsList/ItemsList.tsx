@@ -68,7 +68,7 @@ const ItemsListComponent = (props) => {
                 <TableHead>
                     <TableRow key="headerRow">
                         <TableCell  align='center'>
-                            Date (local)
+                            Date
                         </TableCell>
                         <TableCell  align='center'>
                             Character
