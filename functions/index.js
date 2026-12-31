@@ -3,7 +3,7 @@ import { CharacterList } from '../src/Pages/ReplayPage/Util/CharacterList.ts';
 // Cloudflare Pages runs this for the site's only page, "/". Discord and other apps don't run
 // JavaScript when they preview a link, so a player's details are put in the page's meta tags here.
 
-const API_URL = 'https://api.frameone.net/query-acpr-v4';
+const API_URL = 'https://api.frameone.net/query-acpr';
 const TIMEOUT = 2500;
 const MAX_NAMES = 5;
 

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 
-const API_URL = 'https://api.frameone.net/query-acpr-v4';
+const API_URL = 'https://api.frameone.net/query-acpr';
 
 // Runs a query whenever its parameters change, or nothing when params is null.
 // While the next result loads, data is still the previous one and isLoading is true.
