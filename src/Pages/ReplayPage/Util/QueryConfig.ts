@@ -1,207 +1,97 @@
 import { CharacterList } from './CharacterList.ts';
 
-export const QueryConfig = {
-    p1Name: {
-        type: 'text',
-        field: 'p1Name',
+// The fields of the search form, by the names they have in the URL. '' is a field that isn't used.
+// Don't add one called player, since that opens a profile.
+export const EmptyFields = {
+    p1: '',
+    p1Character: '',
+    p2: '',
+    p2Character: '',
+    from: '',
+    to: '',
+    source: ''
+};
+
+export const Sources = [
+    {
+        value: 'uploads',
+        label: 'Uploads',
+        table: 'prod-replays'
     },
-    p1SteamID: {
-        type: 'text',
-        field: 'p1SteamID',
-    },
-    p2Name: {
-        type: 'text',
-        field: 'p2Name',
-    },
-    p2SteamID: {
-        type: 'text',
-        field: 'p2SteamID',
-    },
-    p1Character: {
-        type: 'select',
-        options: CharacterList,
-        field: 'p1Character',
-    },
-    p2Character: {
-        type: 'select',
-        options: CharacterList,
-        field: 'p2Character',
-    },
+    {
+        value: 'twitch',
+        label: 'Twitch',
+        table: 'spectator-replays'
+    }
+];
+
+export const MISSING_FIELDS = 'Enter a name or Steam ID for at least one player, or choose a character for both.';
+
+const isDate = (value) => {
+    const date = new Date(value);
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-export const QueryTypes = {
-    PLAYER: {
-        label: 'Player',
-        route: 'Player',
-        config: [
-            {
-                details: QueryConfig.p1Name,
-                label: 'Player Name'
-            }
-        ]
-    },
-    PLAYER_CHARACTER: {
-        label: 'Player Character',
-        route: 'PlayerCharacter',
-        config: [
-            {
-                details: QueryConfig.p1Name,
-                label: 'Player Name'
-            },
-            {
-                details: QueryConfig.p1Character,
-                label: 'Player Character'
-            }
-        ]
-    },
-    MATCHUP: {
-        label: 'Matchup',
-        route: 'Matchup',
-        config: [
-            {
-                details: QueryConfig.p1Character,
-                label: 'Player 1 Character'
-            },
-            {
-                details: QueryConfig.p2Character,
-                label: 'Player 2 Character'
-            }
-        ]
-    },
-    PLAYER_SID_CHARACTER: {
-        label: 'PlayerSteamID Character',
-        route: 'PlayerSIDCharacter',
-        config: [
-            {
-                details: QueryConfig.p1SteamID,
-                label: 'Player Steam ID'
-            },
-            {
-                details: QueryConfig.p1Character,
-                label: 'Player Character'
-            }
-        ]
-    },
-    PLAYER_CHARACTER_VS_CHARACTER: {
-        label: 'Player Character Vs Character',
-        route: 'PlayerCharacterVsCharacter',
-        config: [
-            {
-                details: QueryConfig.p1Name,
-                label: 'Player 1 Name'
-            },
-            {
-                details: QueryConfig.p1Character,
-                label: 'Player 1 Character'
-            },
-            {
-                details: QueryConfig.p2Character,
-                label: 'Player 2 Character'
-            }            
-        ]
-    },
-    PLAYER_SID_CHARACTER_VS_CHARACTER: {
-        label: 'PlayerSteamID Character Vs Character',
-        route: 'PlayerSIDCharacterVsCharacter',
-        config: [
-            {
-                details: QueryConfig.p1SteamID,
-                label: 'Player 1 Steam ID'
-            },
-            {
-                details: QueryConfig.p1Character,
-                label: 'Player 1 Character'
-            },
-            {
-                details: QueryConfig.p2Character,
-                label: 'Player 2 Character'
-            }   
-        ]
-    },
-    PLAYER_VS_CHARACTER: {
-        label: 'Player Vs Character',
-        route: 'PlayerVsCharacter',
-        config: [
-            {
-                details: QueryConfig.p1Name,
-                label: 'Player 1 Name'
-            },
-            {
-                details: QueryConfig.p2Character,
-                label: 'Player 2 Character'
-            }
-        ]
-    },
-    PLAYER_SID_VS_CHARACTER: {
-        label: 'PlayerSteamID Vs Character',
-        route: 'PlayerSIDVsCharacter',
-        config: [
-            {
-                details: QueryConfig.p1SteamID,
-                label: 'Player 1 Steam ID'
-            },
-            {
-                details: QueryConfig.p2Character,
-                label: 'Player 2 Character'
-            }
-        ]
-    },
-    PLAYER_VS_PLAYER: {
-        label: 'Player Vs Player',
-        route: 'PlayerVsPlayer',
-        config: [
-            {
-                details: QueryConfig.p1Name,
-                label: 'Player 1 Name'
-            },
-            {
-                details: QueryConfig.p2Name,
-                label: 'Player 2 Name'
-            }
-        ]
-    },
-    PLAYER_CHARACTER_VS_PLAYER_CHARACTER: {
-        label: 'Player Character Vs Player Character',
-        route: 'PlayerCharacterVsPlayerCharacter',
-        config: [
-            {
-                details: QueryConfig.p1Name,
-                label: 'Player 1 Name'
-            },
-            {
-                details: QueryConfig.p1Character,
-                label: 'Player 1 Character'
-            },
-            {
-                details: QueryConfig.p2Name,
-                label: 'Player 2 Name'
-            },
-            {
-                details: QueryConfig.p2Character,
-                label: 'Player 2 Character'
-            }  
-        ]
-    },
-    PLAYER_SID_CHARACTER_VS_PLAYER_SID_CHARACTER: {
-        label: 'PlayerSteamID Character Vs PlayerSteamID Character',
-        route: 'PlayerSIDCharacterVsPlayerSIDCharacter',
-        config: [
-            {
-                details: QueryConfig.p1SteamID,
-                label: 'Player 1 Steam ID'
-            },
-            {
-                details: QueryConfig.p1Character,
-                label: 'Player 1 Character'
-            },
-            {
-                details: QueryConfig.p2SteamID,
-                label: 'Player 2 Steam ID'
-            },
-            {
-                details: QueryConfig.p2Character,
-                label: 'Player 2 Character'
-            }  
-        ]
-    },
+const isOption = (options) => (value) => options.some(option => option.value === value);
+
+const Validators = {
+    p1Character: isOption(CharacterList),
+    p2Character: isOption(CharacterList),
+    from: isDate,
+    to: isDate,
+    source: isOption(Sources)
+};
+
+// Links can be edited by hand, so values that the form can't show are left out
+export const getFields = (search) => {
+    const params = new URLSearchParams(search);
+    const fields = {...EmptyFields};
+    Object.keys(fields).forEach(name => {
+        const value = params.get(name) || '';
+        const isValid = Validators[name];
+        fields[name] = !isValid || isValid(value) ? value : '';
+    });
+    return fields;
+}
+
+// The name isn't trimmed, because names can start or end with a space
+const getPlayer = (player, character) => {
+    const isSteamID = /^7656119\d{10}$/.test(player.trim());
+    return {
+        SteamID: isSteamID ? player.trim() : '',
+        Name: !isSteamID && player.trim() ? player : '',
+        Character: character
+    };
+}
+
+const isIdentified = (player) => Boolean(player.SteamID || player.Name);
+
+// Returns null when there is too little to search for
+export const getQuery = (fields) => {
+    let p1 = getPlayer(fields.p1, fields.p1Character);
+    let p2 = getPlayer(fields.p2, fields.p2Character);
+
+    // The API needs to know who p1 is. Queries match either way around, so the sides can be swapped.
+    if (!isIdentified(p1) && isIdentified(p2)) {
+        [p1, p2] = [p2, p1];
+    }
+    if (!isIdentified(p1) && !(p1.Character && p2.Character)) {
+        return null;
+    }
+
+    const params = {
+        p1SteamID: p1.SteamID,
+        p1Name: p1.Name,
+        p1Character: p1.Character,
+        p2SteamID: p2.SteamID,
+        p2Name: p2.Name,
+        p2Character: p2.Character,
+        From: fields.from,
+        Date: fields.to,
+        Table: Sources.find(source => source.value === fields.source)?.table
+    };
+    return {
+        routeKey: 'Search',
+        ...Object.fromEntries(Object.entries(params).filter(([, value]) => value))
+    };
 }
