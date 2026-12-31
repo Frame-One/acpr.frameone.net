@@ -28,6 +28,7 @@
 
 .app-bar-button {
   width: 10%;
+  min-width: max-content;
   height: 100%;
 }
 
@@ -218,6 +219,54 @@
   margin-right: 8px;
 }
 
+/*
+  Character usage
+*/
+
+.characters-page {
+  max-width: 800px;
+}
+
+/* All 25 characters fit on the page, so it doesn't need to scroll by itself */
+.characters-page .scrolling-table {
+  max-height: none;
+}
+
+.characters-page .MuiTableCell-root {
+  width: 40%;
+}
+
+.characters-page .MuiTableCell-root:first-child {
+  width: 20%;
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-bar {
+  flex: 1;
+}
+
+.share-bar div {
+  height: 12px;
+  /* Bars grow towards the numbers */
+  margin-left: auto;
+  border-radius: 2px;
+}
+
+.share-percentage {
+  width: 48px;
+}
+
+.share-players {
+  width: 48px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
 @media (max-width: 600px) {
   .app-bar-content {
     justify-content: space-between;
@@ -264,6 +313,22 @@
     padding-right: 4px;
   }
 
+  /* The bar goes below the numbers */
+  .share {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 4px;
+  }
+
+  .share-bar {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .share-bar div {
+    height: 6px;
+  }
+
   .scrolling-table .MuiCheckbox-root {
     padding: 4px;
   }
@@ -292,5 +357,20 @@
   .items-list a .MuiSvgIcon-root {
     padding-left: 0;
     padding-right: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  /* It opens the same page as Players, and there isn't room for both */
+  .app-bar-logo {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .app-bar-content .MuiMenuItem-root {
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 13px;
   }
 }

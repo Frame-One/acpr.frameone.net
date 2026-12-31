@@ -5,6 +5,14 @@ This is a website that can access a large repository of Guilty Gear XX Accent Co
 #### What replays?
 Anyone is free to upload their own replays. To do this, use the Upload tab and submit a zip file of your .ggr replay files. In addition to this, any matches viewed on [twitch.tv/ggxxacpr](https://twitch.tv/ggxxacpr) are added to this database as well.
 
+#### How is character usage counted?
+The Characters tab counts players, not matches. Some people upload thousands of matches against the same friend, and the Twitch channel tends to follow whoever is on a win streak, so counting matches would mostly show what those few people play. Here everyone counts once, however much they play.
+
+- **Played by** is the share of players who used the character at least once.
+- **Mained by** is the share of players whose most-played character it is. Only players with at least 10 matches count, and everyone has exactly one main. If there's a tie, it's the character they played most recently.
+
+If you choose a year, only matches from that year (in UTC) count, including for the 10 matches. Local matches are left out, and both +R and Accent Core are included. The numbers are updated about once a day. They only cover the players in this database, not everyone who plays the game.
+
 #### Why can't I find [this] replay?
 The match is either viewed as invalid by the process that extracts the metadata from the file and discarded, or the search did not match. Replays from before December 2021 will need to be rewatched in full to generate valid metadata.
 
@@ -62,7 +70,7 @@ A GET request generates an [S3 Presigned POST](https://docs.aws.amazon.com/AWSJa
 A GET request generates an [S3 Presigned POST](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/modules/_aws_sdk_s3_presigned_post.html) that can be used to upload an individual .ggr file for processing. Please do not use this unless you have a workflow that requires it.
 
 ## api.frameone.net/query-acpr
-A GET request to this endpoint returns matches or player records as JSON, depending on the `routeKey`. All parameters are passed as strings in the query string.
+A GET request to this endpoint returns matches, player records or character usage as JSON, depending on the `routeKey`. All parameters are passed as strings in the query string.
 
 ### Parameters
 
@@ -141,12 +149,25 @@ These return players and their records instead of matches. They all accept Table
 | Profile | p1SteamID. Optional: p2SteamID, Date, From | A player's `wins` and `total`, split by character in `matchups` and by year in `years`, along with every name they have used and lastPlayed. The optional parameters only affect wins, total and matchups |
 | ProfileOpponents | p1SteamID. Optional: p1Character, p2Character, Date, From | A player's `wins` and `total`, split by opponent in `opponents`, most played first |
 
+### Character usage
+`routeKey=CharacterUsage` takes no other parameters. It returns how many players use each character, leaving out local matches. The result can be up to a day old, and `updated` is when it was counted, in UTC.
+
+`periods` has all time first, with a `year` of `null`, and then each year, newest first. Each period has:
+
+| Field | Meaning |
+|---|---|
+| players | How many players there are |
+| mainPlayers | How many of them have at least 10 matches in the period |
+| characters | All 25 characters. `played` is how many of `players` used the `character` at least once, and `mained` is how many of `mainPlayers` have it as their most-played character |
+
 ### Errors
-A request with a missing or invalid parameter returns a 400, with the reason as a JSON string.
+A request with a missing or invalid parameter returns a 400, with the reason as a JSON string. `CharacterUsage` can return a 503 if the numbers are still being counted, try again a minute later.
 
 ### Examples
 https://api.frameone.net/query-acpr?routeKey=Matchup&p1Character=SO&p2Character=KY&Date=2022-05-10 returns matches between Sol and Ky from May 10th 2022 and back.
 
 https://api.frameone.net/query-acpr?routeKey=Latest&Table=spectator-replays&limit=10 returns the 10 newest matches seen on twitch.tv/ggxxacpr.
+
+https://api.frameone.net/query-acpr?routeKey=CharacterUsage returns how many players use each character.
 
 https://api.frameone.net/query-acpr?routeKey=FindPlayer&p1Name=prospekt finds players by name. Use a steamID from the result with `routeKey=Profile` to get their record.

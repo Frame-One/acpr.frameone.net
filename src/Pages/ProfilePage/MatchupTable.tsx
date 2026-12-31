@@ -7,7 +7,7 @@ export const getCharacter = (number) => CharacterList[number - 1];
 
 export const getMatchupKey = (row) => `${row.p1Character}-${row.p2Character}`;
 
-const CharacterName = ({character}) => (
+export const CharacterName = ({character}) => (
     <span className='character-name'>
         <img src={character.imgUrl} alt='' />
         {character.label}

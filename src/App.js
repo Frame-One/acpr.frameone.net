@@ -1,13 +1,15 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import './App.css';
 import { AppBar, MenuItem, Typography } from '@mui/material';
+import { CharactersPage } from './Pages/CharactersPage/CharactersPage.tsx';
 import { PlayersPage } from './Pages/PlayersPage/PlayersPage.tsx';
 import { ProfilePage } from './Pages/ProfilePage/ProfilePage.tsx';
 import { ReplayPage } from './Pages/ReplayPage/ReplayPage.tsx';
 import { UploadPage } from './Pages/UploadPage/UploadPage.tsx';
-import { navigate, playersUrl, replaysUrl, uploadUrl, useSearchParams } from './Util/Navigation.tsx';
+import { charactersUrl, navigate, playersUrl, replaysUrl, uploadUrl, useSearchParams } from './Util/Navigation.tsx';
 
 const Routes = {
+  CHARACTERS: 'CHARACTERS',
   PLAYERS: 'PLAYERS',
   PROFILE: 'PROFILE',
   REPLAY: 'REPLAY',
@@ -24,11 +26,21 @@ const getRoute = (params) => {
     return Routes.REPLAY;
   }
 
+  if (params.get('page') === 'characters') {
+    return Routes.CHARACTERS;
+  }
+
   if (params.get('page') === 'upload') {
     return Routes.UPLOAD;
   }
 
   return Routes.PLAYERS;
+}
+
+// '' is all time
+const getYear = (params) => {
+  const year = params.get('year') || '';
+  return /^2\d{3}$/.test(year) ? year : '';
 }
 
 function App() {
@@ -64,16 +76,21 @@ function App() {
     }
 
     if (route === Routes.PROFILE) {
-      const year = params.get('year') || '';
       return (
         <ProfilePage
           key={steamID}
           steamID={steamID}
-          year={/^2\d{3}$/.test(year) ? year : ''}
+          year={getYear(params)}
           character={params.get('character')}
           opponent={params.get('opponent')}
           versus={params.get('versus')}
         />
+      );
+    }
+
+    if (route === Routes.CHARACTERS) {
+      return (
+        <CharactersPage year={getYear(params)} />
       );
     }
 
@@ -106,6 +123,11 @@ function App() {
             <div className='app-bar-button'>
               <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(replaySearch.current || replaysUrl())}>
                 Replays
+              </MenuItem>
+            </div>
+            <div className='app-bar-button'>
+              <MenuItem style={{height: '100%'}} key={Routes.CHARACTERS} onClick={() => navigate(charactersUrl())}>
+                Characters
               </MenuItem>
             </div>
             <div className='app-bar-button'>
