@@ -3,6 +3,7 @@ import { Button, Link, Table, TableBody, TableCell, TableContainer, TableHead, T
 import React, { useState } from 'react';
 import { PageLink, navigate, playersUrl, profileUrl } from '../../Util/Navigation.tsx';
 import { RequestStatus } from '../../Util/RequestStatus.tsx';
+import { hidesOtherNames } from '../../Util/getOtherNames.ts';
 import { useApi } from '../../Util/useApi.ts';
 
 const MAX_PLAYERS = 25;
@@ -56,7 +57,7 @@ export const PlayersPage = ({name}) => {
                                         <PageLink to={profileUrl(player.steamID)}>
                                             {player.name.trim() || player.steamID}
                                         </PageLink>
-                                        {player.matchedName !== player.name &&
+                                        {player.matchedName !== player.name && !hidesOtherNames(player.steamID) &&
                                             <div className='note'>
                                                 Also played as {player.matchedName}
                                             </div>
