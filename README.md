@@ -31,41 +31,26 @@ This actually is a very cost efficient website. If you're still inclinded to off
 
 [prospekt on YouTube](https://www.youtube.com/channel/UCCO_DP32pnyS5ZTJZISJGgA)
 
-# Query Types
-### All query types can use the date parameter. Results include both uploaded replays and matches seen on twitch.tv/ggxxacpr.
+# Searching for replays
+The Replays tab has one search form. Every field is optional, but a search needs at least a name or Steam ID for one player, or a character for both. The more you fill in, the narrower the search.
 
-#### Player
-returns all matches by a particular player using their steam name at the time of the match.
+#### Name or Steam ID
+finds matches by a particular player, using either their steam name at the time of the match or their [steamID64 in decimal format](https://www.steamidfinder.com/). Upper and lower case are treated the same in names. The Steam ID is useful for players that change their name frequently.
 
-#### Player Character
-returns all matches by a particular player playing a particular character using their steam name at the time of the match.
+#### Character
+finds matches where that player used a particular character. Choose a character for both players, without any names, to find every match of that matchup.
 
-#### Matchup
-returns all matches played by one character vs another character.
+#### Player 1 and player 2
+don't refer to the side a player was on. Matches where the two were the other way around are found as well.
 
-#### PlayerSteamID Character
-returns all matches player by a particular player playing a particular character using their [steamID64 in decimal format](https://www.steamidfinder.com/) at the time of the match. This is useful for players that change their name frequently.
+#### From and To
+only show matches from, or up to, a particular date. Both days are included, and dates are in UTC.
 
-#### Player Character vs Character
-returns all matches by a particular player playing a particular character against a particular character using their steam name at the time of the match.
+#### Source
+is where the replays came from: uploaded by users, or seen on [twitch.tv/ggxxacpr](https://twitch.tv/ggxxacpr). Both are searched by default.
 
-#### PlayerSteamID Character vs Character
-returns all matches by a particular player playing a particular character against a particular character using their [steamID64 in decimal format](https://www.steamidfinder.com/) at the time of the match. This is useful for players that change their name frequently.
-
-#### Player vs Character
-returns all matches by a particular player playing against a particular character using their steam name at the time of the match.
-
-#### PlayerSteamID vs Character
-returns all matches by a particular player playing against a particular character using their [steamID64 in decimal format](https://www.steamidfinder.com/) at the time of the match. This is useful for players that change their name frequently.
-
-#### Player vs Player
-returns all matches by a particular player playing against a particular player using their steam names at the time of the match.
-
-#### Player Character vs Player Character
-returns all matches by a particular player playing against a particular player using particular characters using their steam names at the time of the match.
-
-#### PlayerSteamID Character vs PlayerSteamID Character
-returns all matches by a particular player playing against a particular player using particular characters using their [steamID64 in decimal format](https://www.steamidfinder.com/) at the time of the match. This is useful for players that change their name frequently.
+#### Can I share a search?
+Yes, the search is part of the page's address. Copy the address after searching, and anyone who opens it will see the same search.
 
 # Working with api.frameone.net directly
 There are three endpoints available to interact with this service.

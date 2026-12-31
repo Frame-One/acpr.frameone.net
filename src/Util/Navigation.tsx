@@ -9,7 +9,16 @@ export const playersUrl = (name = '') => {
     return name ? `?${new URLSearchParams({page: 'players', name})}` : window.location.pathname;
 }
 
-export const replaysUrl = () => '?page=replays';
+// fields is what to search for, see EmptyFields in QueryConfig.ts
+export const replaysUrl = (fields = {}) => {
+    const params = new URLSearchParams({page: 'replays'});
+    Object.entries<string>(fields).forEach(([name, value]) => {
+        if (value.trim()) {
+            params.set(name, value);
+        }
+    });
+    return `?${params}`;
+}
 
 export const uploadUrl = () => '?page=upload';
 
