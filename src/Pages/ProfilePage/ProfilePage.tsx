@@ -3,6 +3,7 @@ import { MenuItem, Select, SelectChangeEvent, Typography } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { PageLink, navigate, playersUrl, profileUrl } from '../../Util/Navigation.tsx';
 import { RequestStatus } from '../../Util/RequestStatus.tsx';
+import { getOtherNames } from '../../Util/getOtherNames.ts';
 import { scrollToElement } from '../../Util/scrollToElement.ts';
 import { useApi } from '../../Util/useApi.ts';
 import { MatchList } from '../ReplayPage/ItemsList/MatchList.tsx';
@@ -77,7 +78,7 @@ export const ProfilePage = ({steamID, year, character, opponent, versus}) => {
         );
     }
 
-    const otherNames = data.names.filter(name => name !== data.name);
+    const otherNames = getOtherNames(steamID, data);
     const years = data.years.map(e => String(e.year));
     if (year && !years.includes(year)) {
         years.unshift(year);

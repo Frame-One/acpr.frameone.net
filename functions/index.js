@@ -1,4 +1,5 @@
 import { CharacterList } from '../src/Pages/ReplayPage/Util/CharacterList.ts';
+import { getOtherNames } from '../src/Util/getOtherNames.ts';
 
 // Cloudflare Pages runs this for the site's only page, "/". Discord and other apps don't run
 // JavaScript when they preview a link, so a player's details are put in the page's meta tags here.
@@ -68,7 +69,7 @@ const getPreview = async (searchParams) => {
     }
 
     const character = getMostPlayed(profile.matchups);
-    const otherNames = profile.names.filter(e => e !== profile.name);
+    const otherNames = getOtherNames(steamID, profile);
     return {
         title: name + period,
         description: [
