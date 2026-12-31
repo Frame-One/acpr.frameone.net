@@ -1,5 +1,5 @@
 import '../../App.css';
-import { Button, Link, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField } from '@mui/material';
+import { Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField } from '@mui/material';
 import React, { useState } from 'react';
 import { PageLink, navigate, playersUrl, profileUrl } from '../../Util/Navigation.tsx';
 import { RequestStatus } from '../../Util/RequestStatus.tsx';
@@ -62,17 +62,6 @@ export const PlayersPage = ({name}) => {
                                                 Also played as {player.matchedName}
                                             </div>
                                         }
-                                        <div className='note'>
-                                            {/* The row itself opens the profile on this site */}
-                                            Steam ID: <Link
-                                                href={`https://steamcommunity.com/profiles/${player.steamID}`}
-                                                target='_blank'
-                                                rel='noopener'
-                                                onClick={(event: React.MouseEvent) => event.stopPropagation()}
-                                            >
-                                                {player.steamID}
-                                            </Link>
-                                        </div>
                                     </TableCell>
                                     <TableCell align='right'>{player.total.toLocaleString()}</TableCell>
                                     <TableCell align='right' className='date-cell'>{player.lastPlayed.split('T')[0]}</TableCell>

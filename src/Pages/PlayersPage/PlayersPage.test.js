@@ -32,3 +32,8 @@ test('finds players who hide their other names, without showing the name', async
     await findPlayer(HIDDEN_OTHER_NAMES[0]);
     expect(screen.queryByText(/Also played as/)).not.toBeInTheDocument();
 });
+
+test("doesn't show Steam IDs", async () => {
+    await findPlayer('76561198000000001');
+    expect(screen.queryByText(/76561198000000001/)).not.toBeInTheDocument();
+});
