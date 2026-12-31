@@ -69,7 +69,9 @@ test.each([
     ['ahead of UTC', 'Asia/Tokyo', '2024-01-15', '2024-01-14T15:00:00.000Z', '2024-01-15T14:59:59.999Z'],
     ['behind UTC', 'America/New_York', '2024-01-15', '2024-01-15T05:00:00.000Z', '2024-01-16T04:59:59.999Z'],
     ['a day of 23 hours', 'America/New_York', '2024-03-10', '2024-03-10T05:00:00.000Z', '2024-03-11T03:59:59.999Z'],
-    ['a day of 25 hours', 'America/New_York', '2024-11-03', '2024-11-03T04:00:00.000Z', '2024-11-04T04:59:59.999Z']
+    ['a day of 25 hours', 'America/New_York', '2024-11-03', '2024-11-03T04:00:00.000Z', '2024-11-04T04:59:59.999Z'],
+    ['a day that starts at 1:00', 'Africa/Cairo', '2024-04-26', '2024-04-25T22:00:00.000Z', '2024-04-26T20:59:59.999Z'],
+    ['the day before one that starts at 1:00', 'Africa/Cairo', '2024-04-25', '2024-04-24T22:00:00.000Z', '2024-04-25T21:59:59.999Z']
 ])('searches a whole local day: %s', (_, timeZone, day, From, Date) => {
     setTimeZone(timeZone);
     expect(search({p1: 'Some Player', from: day, to: day})).toMatchObject({From, Date});
