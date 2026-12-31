@@ -43,7 +43,7 @@ export const QueryDetailsInput = ({fields, setFields}) => {
             {renderPlayer(1)}
             {renderPlayer(2)}
             <div className='section-label'>
-                Dates (UTC) and source:
+                Dates (local) and source:
             </div>
             <div className='search-fields'>
                 {renderDate('from', 'From')}

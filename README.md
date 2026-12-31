@@ -44,13 +44,13 @@ finds matches where that player used a particular character. Choose a character 
 don't refer to the side a player was on. Matches where the two were the other way around are found as well.
 
 #### From and To
-only show matches from, or up to, a particular date. Both days are included, and dates are in UTC.
+only show matches from, or up to, a particular date. Both days are included, and dates are in your own time zone.
 
 #### Source
 is where the replays came from: uploaded by users, or seen on [twitch.tv/ggxxacpr](https://twitch.tv/ggxxacpr). Both are searched by default.
 
 #### Can I share a search?
-Yes, the search is part of the page's address. Copy the address after searching, and anyone who opens it will see the same search.
+Yes, the search is part of the page's address. Copy the address after searching, and anyone who opens it will see the same search. If it has dates, they are read in the time zone of whoever opens it.
 
 # Working with api.frameone.net directly
 There are three endpoints available to interact with this service.

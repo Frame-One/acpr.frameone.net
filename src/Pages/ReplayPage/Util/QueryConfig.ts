@@ -66,6 +66,20 @@ const getPlayer = (player, character) => {
 
 const isIdentified = (player) => Boolean(player.SteamID || player.Name);
 
+// The API uses UTC, while the form has days in the visitor's time zone, like the match table.
+// These return the first and last moment of such a day.
+const getDayStart = (day) => day && new Date(`${day}T00:00`).toISOString();
+
+const getDayEnd = (day) => {
+    if (!day) {
+        return '';
+    }
+    // Not every day is 24 hours long, so go by the start of the next one
+    const date = new Date(`${day}T00:00`);
+    date.setDate(date.getDate() + 1);
+    return new Date(date.getTime() - 1).toISOString();
+}
+
 // Returns null when there is too little to search for
 export const getQuery = (fields) => {
     let p1 = getPlayer(fields.p1, fields.p1Character);
@@ -86,8 +100,8 @@ export const getQuery = (fields) => {
         p2SteamID: p2.SteamID,
         p2Name: p2.Name,
         p2Character: p2.Character,
-        From: fields.from,
-        Date: fields.to,
+        From: getDayStart(fields.from),
+        Date: getDayEnd(fields.to),
         Table: Sources.find(source => source.value === fields.source)?.table
     };
     return {
