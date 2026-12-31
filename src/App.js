@@ -38,9 +38,10 @@ function App() {
 
   const pageRef = useRef(null);
   const replayScroll = useRef(0);
-  const isReplayPageOpened = useRef(false);
+  // The last search, kept while another page is open. It's null until the replay page is opened.
+  const replaySearch = useRef(null);
   if (route === Routes.REPLAY) {
-    isReplayPageOpened.current = true;
+    replaySearch.current = window.location.search;
   }
 
   // Start every page at the top, except for search results you come back to
@@ -103,7 +104,7 @@ function App() {
               </MenuItem>
             </div>
             <div className='app-bar-button'>
-              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(replaysUrl())}>
+              <MenuItem style={{height: '100%'}} key={Routes.REPLAY} onClick={() => navigate(replaySearch.current || replaysUrl())}>
                 Replays
               </MenuItem>
             </div>
@@ -122,9 +123,9 @@ function App() {
       </div>
       <div className='app-page-container' ref={pageRef} onScroll={onScroll}>
         {/* Stays mounted once opened, so that going back from a profile keeps the search results */}
-        {isReplayPageOpened.current &&
+        {replaySearch.current &&
           <div style={{display: route === Routes.REPLAY ? undefined : 'none'}}>
-            <ReplayPage />
+            <ReplayPage search={replaySearch.current} />
           </div>
         }
         {renderPage()}

@@ -1,104 +1,84 @@
 import '../../App.css';
-import { Button, MenuItem, Select, SelectChangeEvent, TextField } from '@mui/material';
-import React, {useState} from 'react';
-import { QueryTypes } from './Util/QueryConfig.ts';
+import { Button } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { navigate, replaysUrl } from '../../Util/Navigation.tsx';
+import { EmptyFields, MISSING_FIELDS, getFields, getQuery } from './Util/QueryConfig.ts';
 import { QueryDetailsInput } from './QueryDetailsInput/QueryDetailsInput.tsx';
 import { MatchList } from './ItemsList/MatchList.tsx';
 import { LatestReplays } from './LatestReplays.tsx';
 
-export const ReplayPage = (props) => {
-    // Pre-request state
-    const [queryType, setQueryType] = useState('PLAYER');
-    const [date, setDate] = useState<string>();
-    const [queryParams, setQueryParams] = useState({});
+// search is the query string of this page, which has the fields that were searched for
+export const ReplayPage = ({search}) => {
+    const searchedFields = getFields(search);
+    const searchedUrl = replaysUrl(searchedFields);
+    const query = getQuery(searchedFields);
 
-    // Request-related state
-    const [search, setSearch] = useState<any>();
-    const [rowsPerPage, setRowsPerPage] = useState(400);
+    // What's in the form, which can differ from the search until it's submitted
+    const [fields, setFields] = useState(searchedFields);
+    const [error, setError] = useState('');
 
-    const onClear = () => {
-        setSearch(undefined);
+    const [searchCount, setSearchCount] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(50);
+
+    // Fill in the form when a link is opened, and when going back or forward
+    useEffect(() => {
+        const newFields = getFields(searchedUrl);
+        const isEmpty = searchedUrl === replaysUrl();
+        setFields(newFields);
+        setError(isEmpty || getQuery(newFields) ? '' : MISSING_FIELDS);
+    }, [searchedUrl]);
+
+    const onFieldsChange = (newFields) => {
+        setFields(newFields);
+        setError('');
     }
 
-    const onSubmit = () => {
-        if (Object.keys(queryParams).length === 0) {
+    const onClear = () => {
+        onFieldsChange(EmptyFields);
+        navigate(replaysUrl());
+    }
+
+    const onSubmit = (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!getQuery(fields)) {
+            setError(MISSING_FIELDS);
             return;
         }
 
-        const query: any = {...queryParams, routeKey: QueryTypes[queryType].route};
-        if (date && date.length > 0) {
-            query.Date = date;
-        }
-
-        // A new id runs the search again, even if nothing changed
-        setSearch({id: (search?.id || 0) + 1, query});
-    }
-
-    const renderData = () => {
-        if (search) {
-            return (
-                <MatchList
-                    key={search.id}
-                    query={search.query}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
-            )
-        }
-
-        return <LatestReplays />;
+        // A new count runs the search again, even if nothing changed
+        setSearchCount(searchCount + 1);
+        navigate(replaysUrl(fields));
     }
 
     return (
         <div>
-            <div className='section-label'>
-                Select a query type:
-            </div>
-            <div className='container'>
-                <Select
-                    label="Query Type"
-                    onChange={(event: SelectChangeEvent) => {
-                        setQueryParams({});
-                        setQueryType(event.target.value as string);
-                    }}
-                    value={queryType}
-                    >
-                    {Object.keys(QueryTypes).map(queryType => (
-                        <MenuItem key={queryType} value={queryType}>
-                            {QueryTypes[queryType].label}
-                        </MenuItem>
-                    ))}
-                </Select>
-            </div>
-            <div>
-                <QueryDetailsInput config={QueryTypes[queryType].config} queryType={queryType} queryParams={{...queryParams}} setQueryParams={setQueryParams} />
-            </div>
-            <div className='section-label'>
-                Set date for search (Optional):
-            </div>
-            <div className='container'>
-                <TextField
-                    key="date"
-                    type="date"
-                    className="input-field"
-                    InputLabelProps={{
-                    shrink: true,
-                    }}
-                    onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                        setDate(event.target.value);
-                    }}
-                />
-            </div>
-            <div className='search-button-container'>
-                <Button onClick={onSubmit}>
-                    Search
-                </Button>
-                <Button onClick={onClear}>
-                    Clear
-                </Button>
-            </div>
+            <form onSubmit={onSubmit}>
+                <QueryDetailsInput fields={fields} setFields={onFieldsChange} />
+                {error &&
+                    <div className='request-status' role='alert'>
+                        {error}
+                    </div>
+                }
+                <div className='search-button-container'>
+                    <Button type='submit'>
+                        Search
+                    </Button>
+                    {/* A reset also empties dates that are only partly filled in */}
+                    <Button type='reset' onClick={onClear}>
+                        Clear
+                    </Button>
+                </div>
+            </form>
             <div className='search-results'>
-                {renderData()}
+                {query
+                    ? <MatchList
+                        key={searchCount + searchedUrl}
+                        query={query}
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                    />
+                    : <LatestReplays />
+                }
             </div>
         </div>
     )
