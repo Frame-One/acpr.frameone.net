@@ -16,19 +16,29 @@ const page = (Items, nextCursor = null) => ({data: {Items, Count: Items.length, 
 beforeEach(() => axios.mockReset());
 
 test.each([
-    ['player 1', '1', 'Rank 5'],
-    ['player 2, with rank 0', '2', 'Rank 0']
+    ['player 1', '1', 'Rank: High-ranking Soldier (5)'],
+    ['player 2, with rank 0', '2', 'Rank: Civilian (0)']
 ])('shows the rank of %s', async (_, steamID, text) => {
     axios.mockResolvedValue(page([online, {...online, p1Rank: 3, p2Rank: 3}]));
     render(<PlayerRank steamID={steamID} />);
-    expect(await screen.findByText(text, {exact: false})).toBeInTheDocument();
+    expect(await screen.findByText(text)).toBeInTheDocument();
+});
+
+test.each([
+    [8, 'Rank: Senior Squadsman (8)'],
+    [20, 'Rank: Legend (20)'],
+    [21, 'Rank: 21']
+])('names rank %s if it has a name', async (p1Rank, text) => {
+    axios.mockResolvedValue(page([{...online, p1Rank}]));
+    render(<PlayerRank steamID='1' />);
+    expect(await screen.findByText(text)).toBeInTheDocument();
 });
 
 test('skips local matches, also when they fill the first page', async () => {
     axios.mockResolvedValueOnce(page([local, local], 'next'));
     axios.mockResolvedValueOnce(page([local, online]));
     render(<PlayerRank steamID='1' />);
-    expect(await screen.findByText(/Rank 5/)).toBeInTheDocument();
+    expect(await screen.findByText(/\(5\)/)).toBeInTheDocument();
     expect(axios.mock.calls.map(call => call[1].params.cursor)).toEqual([undefined, 'next']);
 });
 
