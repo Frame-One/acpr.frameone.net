@@ -4,6 +4,9 @@ import { Button, CircularProgress } from '@mui/material';
 import { ErrorOutline, CheckCircleOutline } from '@mui/icons-material';
 import '../../App.css';
 
+// 1 GiB, the most that api.frameone.net/upload-zip allows
+const MAX_FILE_SIZE = 1024 * 1024 * 1024;
+
 export const UploadPage = (props) => {
     const [file, setFile] = useState<string | Blob>('');
     const [isLoading, setIsLoading] = useState(false);
@@ -89,10 +92,10 @@ export const UploadPage = (props) => {
                 isError: true,
                 message: 'Improper file size. Minimum size is 1 Kilobyte'
             });
-        } else if (file.size > 262144000) {
+        } else if (file.size > MAX_FILE_SIZE) {
             setStatusMessage({
                 isError: true,
-                message: 'Improper file size. Maximum size is 250MiB'
+                message: 'Improper file size. Maximum size is 1GiB'
             });
         }
         else {
