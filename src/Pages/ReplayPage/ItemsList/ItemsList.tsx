@@ -17,6 +17,12 @@ const PlayerName = ({name, steamID, isLinked}) => {
     );
 }
 
+// Like 2022-05-10 18:30, in the visitor's time zone
+const formatLocalDate = (date) => {
+    const shifted = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return shifted.toISOString().slice(0, 16).replace('T', ' ');
+}
+
 const ItemsListComponent = (props) => {
     // playerSteamID is set on a profile, to show each match from that player's side
     const {data, playerSteamID} = props;
@@ -91,12 +97,13 @@ const ItemsListComponent = (props) => {
                         const replayUrl = `https://${bucket}.frameone.net/${e.gameID}.ggr`;
                         const p1Char = CharacterList[e.p1Character - 1];
                         const p2Char = CharacterList[e.p2Character - 1];
-                        let date = new Date(e.date.slice(0, -1));
-                        let formattedDate = e.date.split('.')[0].split('T').join(' ');
+                        // The API's dates are in UTC
+                        const utcMinute = e.date.slice(0, 16);
+                        const localDate = formatLocalDate(new Date(`${utcMinute}Z`));
                         return (
                             <TableRow key={e.gameID}>
                                 <TableCell  align='center'>
-                                    {formattedDate.substring(0, formattedDate.length - 3)}
+                                    <span title={`${utcMinute.replace('T', ' ')} UTC`}>{localDate}</span>
                                 </TableCell>
                                 <TableCell  align='center'>
                                     <div style={{display: 'flex', flexDirection: 'column'}}>
