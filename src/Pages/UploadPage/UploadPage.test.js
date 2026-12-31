@@ -13,8 +13,9 @@ const signedPost = {status: 200, data: {result: 'https://s3.test/', fields: {key
 const uploadButton = () => screen.getByRole('button', {name: 'Upload file'});
 const clearButton = () => screen.getByRole('button', {name: 'Clear'});
 
-const chooseFile = (container, name) => {
-    const file = new File(['x'.repeat(2000)], name);
+const chooseFile = (container, name, size = 2000) => {
+    const file = new File(['x'], name);
+    Object.defineProperty(file, 'size', {value: size});
     fireEvent.change(container.querySelector('input'), {target: {files: [file]}});
 }
 
@@ -53,5 +54,15 @@ test('an invalid file cannot be uploaded', async () => {
     chooseFile(container, 'replays.txt');
 
     await waitFor(() => expect(screen.getByText(/improper file format/i)).toBeInTheDocument());
+    expect(uploadButton()).toBeDisabled();
+});
+
+test('a file can be up to 1GiB', () => {
+    const {container} = render(<UploadPage />);
+    chooseFile(container, 'replays.zip', 1024 ** 3);
+    expect(uploadButton()).toBeEnabled();
+
+    chooseFile(container, 'replays.zip', 1024 ** 3 + 1);
+    expect(screen.getByText(/maximum size is 1GiB/i)).toBeInTheDocument();
     expect(uploadButton()).toBeDisabled();
 });
