@@ -11,6 +11,7 @@ import { MatchupDetails } from './MatchupDetails.tsx';
 import { MatchupTable } from './MatchupTable.tsx';
 import { OpponentDetails } from './OpponentDetails.tsx';
 import { OpponentTable } from './OpponentTable.tsx';
+import { PlayerRank } from './PlayerRank.tsx';
 import { Record } from './Record.tsx';
 
 const ALL_TIME = 'all';
@@ -94,6 +95,7 @@ export const ProfilePage = ({steamID, year, character, opponent, versus}) => {
             }
             <div className='note'>
                 Last played {data.lastPlayed.split('T')[0]}
+                <PlayerRank steamID={steamID} />
             </div>
             <Select
                 value={year || ALL_TIME}
