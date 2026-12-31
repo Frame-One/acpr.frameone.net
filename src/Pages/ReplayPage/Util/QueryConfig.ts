@@ -74,9 +74,9 @@ const getDayEnd = (day) => {
     if (!day) {
         return '';
     }
-    // Not every day is 24 hours long, so go by the start of the next one
+    // Not every day is 24 hours long or starts at midnight, so go by the start of the next one
     const date = new Date(`${day}T00:00`);
-    date.setDate(date.getDate() + 1);
+    date.setHours(24, 0, 0, 0);
     return new Date(date.getTime() - 1).toISOString();
 }
 
