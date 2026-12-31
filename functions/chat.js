@@ -4,7 +4,7 @@ import { formatRecord, getMostPlayed } from './index.js';
 // StreamElements posts the response as it is: $(customapi https://acpr.frameone.net/chat?name=$(queryescape ${1:}))
 // It cuts messages off at 400 bytes, and shows only a status code for errors, so every answer is a 200.
 
-const API_URL = 'https://api.frameone.net/query-acpr-v4';
+const API_URL = 'https://api.frameone.net/query-acpr';
 const TIMEOUT = 5000;
 
 const query = async (params) => {

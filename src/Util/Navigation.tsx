@@ -22,6 +22,11 @@ export const replaysUrl = (fields = {}) => {
 
 export const uploadUrl = () => '?page=upload';
 
+// year is '' for all time
+export const charactersUrl = (year = '') => {
+    return `?${new URLSearchParams({page: 'characters', ...(year && {year})})}`;
+}
+
 // details is what's open on the profile: a matchup as {character, opponent}, both two-letter codes,
 // or another player as {versus}, a Steam ID
 export const profileUrl = (steamID, year = '', details: any = null) => {

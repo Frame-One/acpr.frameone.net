@@ -13,8 +13,9 @@ export const recordColumns = [
 
 // A column has an id, label, isNumber, value (to sort by) and render.
 // Columns without a value can't be sorted, and header replaces the label.
-export const SortableTable = ({columns, rows, getKey, onRowClick}: any) => {
-    const [sort, setSort] = useState({id: 'total', isDescending: true});
+// defaultSort is the column to start with, from high to low. It also decides the order of equal rows.
+export const SortableTable = ({columns, rows, getKey, onRowClick, defaultSort = 'total'}: any) => {
+    const [sort, setSort] = useState({id: defaultSort, isDescending: true});
 
     const onSort = (column) => {
         setSort({
@@ -25,9 +26,10 @@ export const SortableTable = ({columns, rows, getKey, onRowClick}: any) => {
     }
 
     const {value} = columns.find(column => column.id === sort.id);
+    const {value: defaultValue} = columns.find(column => column.id === defaultSort);
     const sortedRows = [...rows].sort((a, b) => {
         const order = compare(value(a), value(b));
-        return (sort.isDescending ? -order : order) || b.total - a.total;
+        return (sort.isDescending ? -order : order) || defaultValue(b) - defaultValue(a);
     });
 
     return (
