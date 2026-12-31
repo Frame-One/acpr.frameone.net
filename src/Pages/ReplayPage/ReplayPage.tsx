@@ -18,7 +18,7 @@ export const ReplayPage = ({search}) => {
     const [error, setError] = useState('');
 
     const [searchCount, setSearchCount] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(400);
+    const [rowsPerPage, setRowsPerPage] = useState(50);
 
     // Fill in the form when a link is opened, and when going back or forward
     useEffect(() => {
