@@ -4,10 +4,6 @@ import { Button, CircularProgress } from '@mui/material';
 import { ErrorOutline, CheckCircleOutline } from '@mui/icons-material';
 import '../../App.css';
 
-const isSuccessResponse = (status) => {
-    return String(status)[0] === '2';
-}
-
 export const UploadPage = (props) => {
     const [file, setFile] = useState<string | Blob>('');
     const [isLoading, setIsLoading] = useState(false);
@@ -22,58 +18,54 @@ export const UploadPage = (props) => {
         e.preventDefault();
 
         setIsLoading(true);
-        
-        const getUrl = 'https://api.frameone.net/upload-zip';
-        
-        const getRequest: any = await axios(
-            getUrl
-        );
+        setStatusMessage({});
 
-        if (!isSuccessResponse(getRequest.status)) {
+        // axios throws on network errors and on any status outside 2xx
+        try {
+            const getUrl = 'https://api.frameone.net/upload-zip';
+
+            const getRequest: any = await axios(
+                getUrl
+            );
+
+            const {data} = getRequest;
+
+            const postUrl = data.result;
+        
+            const config = data.fields;
+
+            const formData = new FormData();
+            formData.append('Content-Type', 'multipart/form-data');
+            formData.append('policy', config.Policy);
+            formData.append('bucket', config.bucket);
+            formData.append('key', config.key);
+            formData.append('x-amz-signature', config['X-Amz-Signature']);
+            formData.append('x-amz-security-token', config['X-Amz-Security-Token']);
+            formData.append('x-amz-algorithm', config['X-Amz-Algorithm']);
+            formData.append('x-amz-credential', config['X-Amz-Credential']);
+            formData.append('x-amz-date', config['X-Amz-Date']);
+            formData.append('file', file);
+
+            await axios.post(postUrl, formData, config);
+        } catch (error) {
+            // Keeps the file selected, so that the upload can be retried
             setIsLoading(false);
             setStatusMessage({
                 isError: true,
-                message: 'Failed to obtain signed post request from S3'
+                canRetry: true,
+                message: 'The upload failed. Check your connection and try again'
             });
             return;
         }
 
-        const {data} = getRequest;
-
-        const postUrl = data.result;
-        
-        const config = data.fields;
-
-        const formData = new FormData();
-        formData.append('Content-Type', 'multipart/form-data');
-        formData.append('policy', config.Policy);
-        formData.append('bucket', config.bucket);
-        formData.append('key', config.key);
-        formData.append('x-amz-signature', config['X-Amz-Signature']);
-        formData.append('x-amz-security-token', config['X-Amz-Security-Token']);
-        formData.append('x-amz-algorithm', config['X-Amz-Algorithm']);
-        formData.append('x-amz-credential', config['X-Amz-Credential']);
-        formData.append('x-amz-date', config['X-Amz-Date']);
-        formData.append('file', file);
-
-        const postRequest = await axios.post(postUrl, formData, config);
-
         setFile('');
         setIsLoading(false);
-        formRef.current.reset();
-
-        if (!isSuccessResponse(postRequest.status)) {
-            setStatusMessage({
-                isError: true,
-                message: 'Failed to upload file to S3'
-            });
-        } else {
-            setStatusMessage({
-                isError: false,
-                message: 'File successfully uploaded'
-            });
-        }
-
+        // The form is gone if the visitor left the page during the upload
+        formRef.current?.reset();
+        setStatusMessage({
+            isError: false,
+            message: 'File successfully uploaded'
+        });
     }
 
     // To do:
@@ -190,10 +182,10 @@ export const UploadPage = (props) => {
     const renderSubmitButton = () => {
         return (
             <div className='container'>
-                <Button onClick={onSubmit} disabled={file === '' || statusMessage.isError}>
+                <Button onClick={onSubmit} disabled={file === '' || isLoading || (statusMessage.isError && !statusMessage.canRetry)}>
                     Upload file
                 </Button>
-                <Button onClick={onFileClear} disabled={file === ''}>
+                <Button onClick={onFileClear} disabled={file === '' || isLoading}>
                     Clear
                 </Button>
             </div>

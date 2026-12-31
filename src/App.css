@@ -59,6 +59,20 @@
   width: 60%;
 }
 
+.search-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 10px 16px 22px;
+}
+
+.search-fields .MuiTextField-root {
+  flex: 1 1 0;
+  min-width: 140px;
+}
+
 .search-button-container {
   margin-bottom: 16px;
 }
