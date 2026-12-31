@@ -204,6 +204,57 @@
   margin-right: 8px;
 }
 
+.items-list .match-details-toggle {
+  padding: 0 4px;
+}
+
+.is-open > .MuiTableCell-root {
+  border-bottom: none;
+}
+
+.is-open + tr > .MuiTableCell-root {
+  padding-top: 0;
+}
+
+.match-details {
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.match-details table {
+  border-collapse: collapse;
+}
+
+.match-details th,
+.match-details td {
+  padding: 4px 12px;
+  font-weight: normal;
+  text-align: center;
+}
+
+.match-details tbody th {
+  padding-left: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.match-details thead th,
+.match-details-label {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.match-details .is-profile-player > * {
+  font-weight: bold;
+}
+
+.match-details-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 8px;
+}
+
 @media (max-width: 600px) {
   .app-bar-content {
     justify-content: space-between;
@@ -273,6 +324,14 @@
     padding-left: 0;
     padding-right: 0;
     overflow-x: auto;
+  }
+
+  /* The table can be wider than the screen, so keep the details in view */
+  .match-details {
+    position: sticky;
+    left: 16px;
+    max-width: calc(100vw - 32px);
+    margin: 0;
   }
 
   .items-list a .MuiSvgIcon-root {

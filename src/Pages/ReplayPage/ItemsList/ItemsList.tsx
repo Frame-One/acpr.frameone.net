@@ -3,6 +3,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import React from 'react';
 import { PageLink, profileUrl } from '../../../Util/Navigation.tsx';
 import { CharacterList } from '../Util/CharacterList.ts';
+import { MatchRow } from './MatchDetails.tsx';
 
 const PlayerName = ({name, steamID, isLinked}) => {
     // Local matches have no Steam ID for the second player
@@ -47,11 +48,12 @@ const ItemsListComponent = (props) => {
                     // Adjust column widths here
                 }
                 <colgroup>
+                    <col style={{width:'4%'}}/>
                     <col style={{width:'20%'}}/>
                     <col style={{width:'8%'}}/>
-                    <col style={{width:'24%'}}/>
+                    <col style={{width:'22%'}}/>
                     <col style={{width:'8%'}}/>
-                    <col style={{width:'24%'}}/>
+                    <col style={{width:'22%'}}/>
                     <col style={{width:'8%'}}/>
                     <col style={{width:'8%'}}/>
                 </colgroup>
@@ -61,6 +63,7 @@ const ItemsListComponent = (props) => {
                 }
                 <TableHead>
                     <TableRow key="headerRow">
+                        <TableCell aria-label='Details' />
                         <TableCell  align='center'>
                             Date
                         </TableCell>
@@ -94,7 +97,7 @@ const ItemsListComponent = (props) => {
                         let date = new Date(e.date.slice(0, -1));
                         let formattedDate = e.date.split('.')[0].split('T').join(' ');
                         return (
-                            <TableRow key={e.gameID}>
+                            <MatchRow key={e.gameID} match={e} playerSteamID={playerSteamID}>
                                 <TableCell  align='center'>
                                     {formattedDate.substring(0, formattedDate.length - 3)}
                                 </TableCell>
@@ -133,7 +136,7 @@ const ItemsListComponent = (props) => {
                                     </Link>
                                 </TableCell>
 
-                            </TableRow>
+                            </MatchRow>
                         );
                     })}
                 </TableBody>
